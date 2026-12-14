@@ -1,0 +1,45 @@
+[project]
+name = "taskaudit"
+version = "0.1.0"
+description = "Pre-ship audits for coding-agent tasks and RL environments: catch leaks, broken rewards and exploitable graders before a task is used for training or evaluation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Tofara Mususa" }]
+keywords = ["benchmark", "evaluation", "reinforcement-learning", "rl-environments", "coding-agents", "llm", "harbor", "terminal-bench"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/tofaramususa/taskaudit"
+Issues = "https://github.com/tofaramususa/taskaudit/issues"
+
+[project.scripts]
+taskaudit = "taskaudit.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["fixtures"]

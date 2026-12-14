@@ -1,0 +1,7 @@
+schema_version = "1.4"
+
+[task]
+name = "examples/leaky-median"
+
+[verifier]
+environment_mode = "shared"
