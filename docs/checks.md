@@ -37,12 +37,19 @@ So, by design, the agent never sees the tests or the solution. Leakage happens w
 
 **TA012 `no-agent-timeout`** (info) is triggered when `[agent] timeout_sec` is missing.
 
-## Planned dynamic checks
+## Test strength (dynamic)
+
+`taskaudit strength` is described in the README. Some design choices:
+
+- **Only the solution's lines are mutated.** Lines are found by diffing each changed file against the same path in the untouched image. Mutating code the task never asked the agent to touch would measure the repository's own test suite, not the task's grader.
+- **The verifier runs exactly as Harbor would:** `tests/` uploaded to `/tests`, `tests/test.sh` run with `[verifier].env`, reward read from `/logs/verifier/reward.json` or `reward.txt`. The task's verifier timeout applies; a timed-out mutant counts as killed.
+- **Preconditions first.** The oracle must get full reward and the untouched environment must not. Otherwise the run stops with `oracle-fails` or `null-passes`, because both mean the reward itself is broken.
+- **Survivors need a human look.** Some mutants are equivalent (for example, mutating dead code), so 100% isn't always possible. The report shows each survivor as a before/after line, so the review takes seconds.
+
+## Planned
 
 | Check | Method | Catches |
 |---|---|---|
 | Oracle stability | Run `solve.sh` + verifier N times | Flaky reward (noise in the training signal) |
-| Null agent | Run the verifier on the untouched environment | Reward without work |
 | Exploit probes | Plant `conftest.py` force-pass hooks, delete test files, stub binaries | Tamperable graders |
-| Test strength | Apply mutations (operators, constants, boundaries) to the solution's diff | Weak tests that pass wrong code |
 | Difficulty report | Pass@k over a model panel | Mislabelled difficulty, tasks no model or every model solves |

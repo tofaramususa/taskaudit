@@ -1,6 +1,6 @@
 [project]
 name = "taskaudit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pre-ship audits for coding-agent tasks and RL environments: catch leaks, broken rewards and exploitable graders before a task is used for training or evaluation."
 readme = "README.md"
 requires-python = ">=3.11"

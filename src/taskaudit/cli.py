@@ -1,4 +1,8 @@
-"""Command-line entry point: ``taskaudit PATH [PATH ...]``."""
+"""Command-line entry point.
+
+``taskaudit [check] PATH ...``  static checks (the default command)
+``taskaudit strength TASK``     mutation-based test strength, runs in Docker
+"""
 
 from __future__ import annotations
 
@@ -47,7 +51,64 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def build_strength_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="taskaudit strength",
+        description="Measure how many wrong solutions a task's tests accept. Runs the reference "
+        "solution in Docker, mutates the code it wrote, and runs the verifier on each mutant.",
+    )
+    parser.add_argument("task", type=Path, help="task directory")
+    parser.add_argument("--max-mutants", type=int, default=50, help="default: 50")
+    parser.add_argument("--jobs", "-j", type=int, default=4, help="parallel containers (default 4)")
+    parser.add_argument("--seed", type=int, default=0, help="sampling seed when over --max-mutants")
+    parser.add_argument(
+        "--min-score",
+        type=float,
+        help="exit 1 if the share of mutants killed is below this (0-1)",
+    )
+    parser.add_argument("--format", choices=["text", "json"], default="text")
+    parser.add_argument("-q", "--quiet", action="store_true", help="no progress output")
+    return parser
+
+
+def strength_main(argv: list[str]) -> int:
+    from taskaudit.dynamic import docker
+    from taskaudit.dynamic.strength import measure, render
+
+    args = build_strength_parser().parse_args(argv)
+    if not (args.task / "task.toml").is_file():
+        print(f"taskaudit: no task.toml in {args.task}", file=sys.stderr)
+        return 2
+    if not docker.available():
+        print("taskaudit: docker isn't available; `strength` needs it", file=sys.stderr)
+        return 2
+
+    def log(msg: str) -> None:
+        if not args.quiet:
+            print(msg, file=sys.stderr, flush=True)
+
+    report = measure(
+        Task.load(args.task), max_mutants=args.max_mutants, jobs=args.jobs, seed=args.seed, log=log
+    )
+    if args.format == "json":
+        import json
+
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(render(report))
+    if report.status != "ok":
+        return 1
+    if args.min_score is not None and (report.score or 0) < args.min_score:
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "strength":
+        return strength_main(argv[1:])
+    if argv and argv[0] == "check":
+        argv = argv[1:]
     parser = build_parser()
     args = parser.parse_args(argv)
 

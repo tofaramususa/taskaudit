@@ -25,8 +25,13 @@ def test_folder_of_tasks_and_json(capsys):
     assert main([str(FIXTURES), "--format", "json"]) == 1
     data = json.loads(capsys.readouterr().out)
     names = [t["name"] for t in data["tasks"]]
-    assert names == ["examples/median-even-length", "examples/leaky-median"]
+    assert names == [
+        "examples/median-even-length",
+        "examples/leaky-median",
+        "examples/median-weak-tests",
+    ]
     assert data["tasks"][1]["counts"]["error"] >= 3
+    assert data["tasks"][2]["counts"]["error"] == 0
 
 
 def test_list_checks(capsys):

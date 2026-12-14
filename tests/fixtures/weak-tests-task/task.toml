@@ -1,0 +1,11 @@
+schema_version = "1.4"
+
+[task]
+name = "examples/median-weak-tests"
+
+[agent]
+timeout_sec = 600.0
+network_mode = "none"
+
+[verifier]
+timeout_sec = 120.0
